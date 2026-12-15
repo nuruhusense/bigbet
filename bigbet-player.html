@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Big Bet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#10201f;--sf:#183130;--sf2:#1f3d3c;--tx:#eef3ee;--mu:#93aaa6;--ac:#f0b429;--act:#1a1400;--ok:#4cc38a;--no:#ef6a5b;--ln:#2b4a48}
+@media (prefers-color-scheme:light){:root{--bg:#eef3ee;--sf:#fff;--sf2:#e3ebe4;--tx:#10201f;--mu:#566b67;--ac:#c98f0a;--act:#fff;--ok:#14884f;--no:#c93c2e;--ln:#c5d3c8}}
+*{box-sizing:border-box}html{padding-top:env(safe-area-inset-top,0)}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 "Noto Sans Ethiopic",system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0)}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);max-width:760px;margin:auto}
+.logo{font-weight:800;font-size:24px}.logo b{background:var(--ac);color:var(--act);padding:0 8px;border-radius:6px;margin-left:4px}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:24px;margin:0 0 12px}h2{font-size:17px;margin:20px 0 8px}
+.c{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--tx)}
+button{font:inherit;cursor:pointer}
+.b{background:var(--ac);color:var(--act);border:0;border-radius:12px;padding:12px;width:100%;font-weight:800;margin-top:12px;min-height:44px}
+.s{background:var(--sf2);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;font-size:14px}
+.s.go{background:var(--ok);border-color:var(--ok);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--ln);flex-wrap:wrap}
+.row:first-child{border-top:0}.mu{color:var(--mu);font-size:14px}.ok{color:var(--ok)}.no{color:var(--no)}
+.big{font-size:38px;font-weight:800;line-height:1.1}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}.tabs button{flex:none;background:var(--sf2);color:var(--mu);border:1px solid var(--ln);border-radius:10px;padding:8px 14px}
+.tabs button[aria-pressed=true]{background:var(--ac);color:var(--act);border-color:var(--ac)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0));background:var(--ok);color:#fff;padding:12px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.show{opacity:1}.toast.bad{background:var(--no)}[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><div class="logo">Big<b>Bet</b></div><button class="s" id="out" hidden onclick="signout()">ውጣ</button></header>
+<main>
+<section id="login" class="c"><h1>እንኳን ደህና መጡ</h1><label for="u">ስልክ ቁጥር ወይም ኢሜይል</label><input id="u" autocomplete="username"><label for="p">ይለፍ ቃል</label><input id="p" type="password" autocomplete="current-password"><button class="b" onclick="signin(null)">ግባ</button><button class="s" style="margin-top:12px;width:100%" onclick="$('reg').hidden=false;$('login').hidden=true">አዲስ መለያ ክፈት</button></section>
+<section id="reg" class="c" hidden><h1>አዲስ መለያ</h1><label for="rp">ስልክ ቁጥር (09...)</label><input id="rp" inputmode="numeric" maxlength="10">
+<label for="rn">PIN (6 አሃዝ)</label><input id="rn" type="password" inputmode="numeric" maxlength="6"><p class="mu">18 ዓመት እና ከዚያ በላይ ብቻ።</p>
+<button class="b" onclick="register()">መዝግብ</button><button class="s" style="margin-top:12px;width:100%" onclick="$('reg').hidden=true;$('login').hidden=false">ተመለስ</button></section>
+<div id="app" hidden>
+<div class="c"><div class="mu">ሒሳብ</div><div class="big"><span id="bal">0</span> ብር</div></div>
+<div class="tabs"><button data-t="dep" aria-pressed="true">ተቀማጭ</button><button data-t="wd">ወጪ</button><button data-t="hist">ታሪክ</button><button data-t="sup">ድጋፍ</button></div>
+<section id="t-dep"><div class="c"><label for="dm">የክፍያ መንገድ</label><select id="dm"></select><p class="mu" id="dacc"></p>
+<label for="da">መጠን (ብር)</label><input id="da" type="number" inputmode="decimal" min="10"><label for="dt">Transaction ID</label><input id="dt">
+<button class="b" onclick="dep()">ተቀማጭ ላክ</button></div></section>
+<section id="t-wd" hidden><div class="c"><label for="wm">የክፍያ መንገድ</label><select id="wm"><option>Telebirr</option><option>CBE Birr</option><option>M-Pesa</option><option>Bank</option></select>
+<label for="wc">ሒሳብ ቁጥር</label><input id="wc"><label for="wa">መጠን (ብር)</label><input id="wa" type="number" inputmode="decimal" min="20">
+<button class="b" onclick="wd()">ወጪ ጠይቅ</button></div></section>
+<section id="t-hist" hidden><div class="c" id="hist"></div></section>
+<section id="t-sup" hidden><div class="c"><label for="sc">ርዕስ</label><input id="sc"><label for="sm">መልዕክት</label><textarea id="sm" rows="3"></textarea><button class="b" onclick="sup()">ላክ</button></div><div class="c" id="tks"></div></section>
+</div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const SB=supabase.createClient("https://bvipkgjeuadfptcbpeju.supabase.co","sb_publishable_qXjuAiSrANlo7CDazxWwNg_6Z7EylcQ");
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
+const ST={PENDING:"በመጠባበቅ ላይ",APPROVED:"ጸድቋል",REJECTED:"ውድቅ ተደርጓል"};
+const em=v=>{v=v.trim();return v.includes("@")?v:v+"@bigbet.et"};
+const ERR={"insufficient balance":"ሒሳብዎ በቂ አይደለም።","minimum deposit is 10":"ዝቅተኛው ተቀማጭ 10 ብር ነው።","minimum withdraw is 20":"ዝቅተኛው ወጪ 20 ብር ነው።","duplicate key":"ይህ Transaction ID ቀድሞ ተመዝግቧል።","not allowed":"ፈቃድ የለዎትም።","not pending":"ይህ ጥያቄ ቀድሞ ተወስኗል።"};
+const tr=m=>{for(const k in ERR)if(String(m).includes(k))return ERR[k];return "ስህተት ተፈጥሯል፤ እንደገና ይሞክሩ።"};
+let ME=null,TM;
+function toast(m,bad){const t=$("toast");t.textContent=m;t.className="toast show"+(bad?" bad":"");clearTimeout(TM);TM=setTimeout(()=>t.className="toast",3500)}
+async function enter(allowed){
+ const {data:{session}}=await SB.auth.getSession();
+ if(!session){$("login").hidden=false;$("app").hidden=true;return}
+ const {data:me}=await SB.from("profiles").select("id,phone,role,balance").eq("id",session.user.id).single();
+ if(!me||(allowed&&!allowed.includes(me.role))){await SB.auth.signOut();toast("ይህን ገጽ የመክፈት ፈቃድ የለዎትም።",1);$("login").hidden=false;$("app").hidden=true;return}
+ ME=me;$("login").hidden=true;$("app").hidden=false;await load();
+}
+async function signin(allowed){
+ const {error}=await SB.auth.signInWithPassword({email:em($("u").value),password:$("p").value});
+ if(error)return toast("ስልክ ቁጥር ወይም ይለፍ ቃል ትክክል አይደለም።",1);
+ $("p").value="";await enter(allowed);
+}
+async function signout(){await SB.auth.signOut();ME=null;$("app").hidden=true;$("login").hidden=false}
+async function rpc(fn,args,okMsg){const {error}=await SB.rpc(fn,args);if(error){toast(tr(error.message),1);return false}toast(okMsg);await load();return true}
+setInterval(()=>{if(ME&&!document.hidden&&document.activeElement.tagName!=="INPUT"&&document.activeElement.tagName!=="TEXTAREA")load()},20000);
+
+let PA={};
+document.querySelector(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll(".tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));["dep","wd","hist","sup"].forEach(t=>$("t-"+t).hidden=t!==b.dataset.t)};
+async function register(){
+ const p=$("rp").value.trim(),n=$("rn").value.trim();
+ if(!/^09\d{8}$/.test(p)||!/^\d{6}$/.test(n))return toast("ስልክ ቁጥር በ09 ጀምሮ 10 አሃዝ፣ PIN 6 አሃዝ መሆን አለበት።",1);
+ const {error}=await SB.auth.signUp({email:p+"@bigbet.et",password:n});
+ if(error)return toast(/registered/i.test(error.message)?"ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል።":"መመዝገብ አልተቻለም።",1);
+ $("reg").hidden=true;$("login").hidden=false;$("u").value=p;toast("ተመዝግበዋል። አሁን ይግቡ።");
+}
+$("dm").onchange=()=>{const a=PA[$("dm").value];$("dacc").textContent=a?("ወደ "+a.account+(a.holder?" ("+a.holder+")":"")+" ይላኩ።"):""};
+async function load(){
+ $("out").hidden=false;
+ const [me,tx,tk,pa]=await Promise.all([
+  SB.from("profiles").select("balance").eq("id",ME.id).single(),
+  SB.from("transactions").select("type,method,amount,status,created_at").order("created_at",{ascending:false}).limit(30),
+  SB.from("tickets").select("category,message,reply,status").order("created_at",{ascending:false}).limit(20),
+  SB.from("payment_accounts").select("method,account,holder")]);
+ $("bal").textContent=fmt(me.data?.balance);
+ PA={};(pa.data||[]).forEach(r=>PA[r.method]=r);
+ const cur=$("dm").value;$("dm").innerHTML=Object.keys(PA).map(m=>"<option>"+esc(m)+"</option>").join("")||"<option value=''>ገና አልተዘጋጀም</option>";
+ if(PA[cur])$("dm").value=cur;$("dm").onchange();
+ $("hist").innerHTML=(tx.data||[]).map(t=>'<div class="row"><span>'+(t.type==="DEPOSIT"?"ተቀማጭ":"ወጪ")+" · "+esc(t.method)+'<br><span class="mu">'+new Date(t.created_at).toLocaleString()+'</span></span><span><b>'+fmt(t.amount)+' ብር</b><br><span class="'+(t.status==="APPROVED"?"ok":t.status==="REJECTED"?"no":"mu")+'">'+ST[t.status]+'</span></span></div>').join("")||'<p class="mu">ምንም ግብይት የለም።</p>';
+ $("tks").innerHTML=(tk.data||[]).map(t=>'<div class="row"><span><b>'+esc(t.category)+'</b><br>'+esc(t.message)+(t.reply?'<br><span class="ok">መልስ: '+esc(t.reply)+'</span>':'')+'</span></div>').join("")||'<p class="mu">መልዕክት የለም።</p>';
+}
+async function dep(){
+ const a=+$("da").value,t=$("dt").value.trim(),m=$("dm").value;
+ if(!m||!(a>=10)||!t)return toast("ሁሉንም መስኮች በትክክል ይሙሉ።",1);
+ if(await rpc("request_deposit",{p_method:m,p_amount:a,p_tx_ref:t},"ጥያቄው ተልኳል፤ አስተዳዳሪ እስኪያረጋግጥ ይጠብቁ።")){$("da").value="";$("dt").value=""}
+}
+async function wd(){
+ const a=+$("wa").value,c=$("wc").value.trim();
+ if(!(a>=20)||!c)return toast("ሁሉንም መስኮች በትክክል ይሙሉ።",1);
+ if(await rpc("request_withdraw",{p_method:$("wm").value,p_amount:a,p_account:c},"የወጪ ጥያቄ ተልኳል።")){$("wa").value=""}
+}
+async function sup(){
+ const c=$("sc").value.trim(),m=$("sm").value.trim();if(!c||!m)return toast("ርዕስና መልዕክት ይጻፉ።",1);
+ const {error}=await SB.from("tickets").insert({user_id:ME.id,category:c,message:m});
+ if(error)return toast(tr(error.message),1);$("sc").value="";$("sm").value="";toast("ተልኳል።");load();
+}
+enter(null);
+</script>
+</body>
+</html>
