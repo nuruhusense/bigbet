@@ -36,7 +36,7 @@ button{font:inherit;cursor:pointer}
 <body>
 <header><div class="logo">Big<b>Bet</b></div><button class="s" id="out" hidden onclick="signout()">ውጣ</button></header>
 <main>
-<section id="login" class="c"><h1>የአስተዳዳሪ መግቢያ</h1><label for="u">ስልክ ቁጥር ወይም ኢሜይል</label><input id="u" autocomplete="username"><label for="p">ይለፍ ቃል</label><input id="p" type="password" autocomplete="current-password"><button class="b" onclick="signin(["admin","owner"])">ግባ</button></section>
+<section id="login" class="c"><h1>የአስተዳዳሪ መግቢያ</h1><label for="u">ስልክ ቁጥር ወይም ኢሜይል</label><input id="u" autocomplete="username"><label for="p">ይለፍ ቃል</label><input id="p" type="password" autocomplete="current-password"><button class="b" onclick="signin(['admin','owner'])">ግባ</button></section>
 <div id="app" hidden><h1>በመጠባበቅ ላይ ያሉ ጥያቄዎች</h1><div class="c" id="pend"></div>
 <h2>ተጫዋቾች</h2><div class="c" id="users"></div><h2>የድጋፍ መልዕክቶች</h2><div class="c" id="tks"></div></div>
 </main>
