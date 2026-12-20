@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800&display=swap" />
+  <title>DEMO BIG BET — Admin Control Panel</title>
+<meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.25), transparent 45%),
+                 radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.18), transparent 45%),
+                 #070b14;
+      --card: #0f1626;
+      --card-2: #151e33;
+      --topbar-grad: linear-gradient(135deg, #090d16 0%, #2e1065 55%, #0c4a6e 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --gold-2: #f59e0b;
+      --sky: #38bdf8;
+      --sky-deep: #0284c7;
+      --purple: #8b5cf6;
+      --purple-deep: #6d28d9;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --border: rgba(56, 189, 248, 0.22);
+      --gold-border: rgba(251, 191, 36, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-grad);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--gold-border);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #090d16;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.02rem;
+      background: linear-gradient(90deg, #ffffff, var(--sky), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      border-left: 4px solid var(--gold);
+    }
+
+    .stat-box.sky-accent { border-left-color: var(--sky); }
+    .stat-box.purple-accent { border-left-color: var(--purple); }
+    .stat-box.green-accent { border-left-color: var(--success); }
+
+    .stat-box small {
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .stat-box strong {
+      font-size: 1.2rem;
+      color: var(--gold);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .pin-input {
+      letter-spacing: 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--gold);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #090d16; }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--sky-deep)); color: #fff; }
+    .btn-approve { background: var(--success); color: #06210f; }
+    .btn-reject { background: var(--danger); color: #fff; }
+    .btn-light { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .tx-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .tx-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .pending { background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.4); }
+    .approved { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .rejected { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #090d16;
+      border-top: 1px solid var(--gold-border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+      z-index: 45;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-item.active { color: var(--gold); }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none !important; }
+
+    /* v4 improvements: phone safe areas, focus, tap size, reduced motion */
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+    input, select, textarea { font-size: 16px; }
+    .btn { min-height: 44px; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">AD</div>
+      <div class="brand-title">BIG BET • ADMIN</div>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center;">
+      <button class="btn btn-light" style="padding: 6px 10px;" onclick="refreshAdmin()">🔄</button>
+      <button id="adminLogoutBtn" class="btn btn-light hidden" style="padding: 6px 10px; color: #fb7185;" onclick="logoutAdmin()">ውጣ</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ADMIN LOGIN -->
+    <section id="adminAuth" class="card" style="margin-top: 18px; border-color: var(--gold-border);">
+      <h2 style="color: var(--gold); margin-bottom: 4px;">Admin Panel Login</h2>
+      <p style="color: var(--muted); font-size: 0.83rem; margin-bottom: 14px;">
+        Deposit/Withdraw ማጽደቅ፣ ተጫዋቾችን ማስተዳደር እና Support መመለስ።
+      </p>
+      <form onsubmit="handleAdminLogin(event)">
+        <div class="form-group">
+          <label>Admin Phone / ID</label>
+          <input type="text" id="adminUser" value="admin" required />
+        </div>
+        <div class="form-group">
+          <label>6-Digit Admin PIN</label>
+          <input type="password" id="adminPin" class="pin-input" maxlength="6" pattern="\d{6}" value="999999" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; padding: 12px;">ግባ (ADMIN LOGIN)</button>
+      </form>
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+    <main id="adminDashboard" class="hidden">
+
+      <div class="stats-grid-4">
+        <div class="stat-box">
+          <small>⏳ PENDING DEPOSITS</small>
+          <strong id="statPendingDep">0</strong>
+        </div>
+        <div class="stat-box sky-accent">
+          <small>📤 PENDING WITHDRAWS</small>
+          <strong id="statPendingWd" style="color: var(--sky);">0</strong>
+        </div>
+        <div class="stat-box green-accent">
+          <small>✅ APPROVED DEPOSITS</small>
+          <strong id="statApprovedSum" style="color: var(--success);">0 ETB</strong>
+        </div>
+        <div class="stat-box purple-accent">
+          <small>👥 TOTAL PLAYERS</small>
+          <strong id="statUsersCount" style="color: var(--purple);">0</strong>
+        </div>
+      </div>
+
+      <!-- TAB 1: TRANSACTIONS APPROVAL -->
+      <section id="atab-tx">
+        <div class="card">
+          <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 10px;">💳 Deposit & Withdraw Requests</h3>
+          <div id="adminTxList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PLAYERS MANAGEMENT -->
+      <section id="atab-players" class="hidden">
+        <div class="card">
+          <h3 style="color: var(--sky); font-size: 1rem; margin-bottom: 10px;">👥 Players & Balance Control</h3>
+          <div id="adminPlayersList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SUPPORT TICKETS -->
+      <section id="atab-support" class="hidden">
+        <div class="card">
+          <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 10px;">💬 Player Support Tickets</h3>
+          <div id="adminTicketsList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: GAMES & SYSTEM STATUS -->
+      <section id="atab-games" class="hidden">
+        <div class="card">
+          <h3 style="color: var(--sky); font-size: 1rem; margin-bottom: 8px;">🎮 Active Games & Payout Engine</h3>
+          <p style="color: var(--muted); font-size: 0.84rem; margin-bottom: 10px;">
+            8 ጨዋታዎች (Gates of Olympus 1000, Hot 777, Fruit Party, Shining Crown, Sugar Rush, Fruit Million, Keno, Aviator) በቀጥታ ከPlayer ጋር የተገናኙ ናቸው።
+          </p>
+          <div id="adminRecentBets"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="bottom-nav hidden" id="adminBottomNav">
+    <button class="nav-item active" id="anav-tx" onclick="switchAdminTab('tx')">
+      <span>💳</span>
+      <span>Payments</span>
+    </button>
+    <button class="nav-item" id="anav-players" onclick="switchAdminTab('players')">
+      <span>👥</span>
+      <span>Players</span>
+    </button>
+    <button class="nav-item" id="anav-support" onclick="switchAdminTab('support')">
+      <span>💬</span>
+      <span>Support</span>
+    </button>
+    <button class="nav-item" id="anav-games" onclick="switchAdminTab('games')">
+      <span>🎮</span>
+      <span>Bets</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const dig = s => String(s ?? "").replace(/\D/g, "");
+    const DB_KEY = "BIG_BET_PLAYER_DB_V1";
+    const ADMIN_SESSION_KEY = "BIG_BET_ADMIN_AUTH_V1";
+
+    function loadDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      const db = raw ? JSON.parse(raw) : {
+        users: { "0911223344": { phone: "0911223344", pin: "123456", balance: 250, wonTotal: 0 } },
+        sessionPhone: null,
+        transactions: [],
+        tickets: [],
+        bets: []
+      };
+      if (!db.transactions) db.transactions = [];
+      if (!db.tickets) db.tickets = [];
+      if (!db.bets) db.bets = [];
+      return db;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = "none", 3000);
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("adminPin").value.trim();
+      if (pin !== "999999") {
+        showToast("የAdmin PIN ትክክል አይደለም።");
+        return;
+      }
+      localStorage.setItem(ADMIN_SESSION_KEY, "true");
+      showAdminDashboard();
+      showToast("ወደ Admin Control Panel ገብተዋል!");
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(ADMIN_SESSION_KEY);
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("adminBottomNav").classList.add("hidden");
+      document.getElementById("adminLogoutBtn").classList.add("hidden");
+      document.getElementById("adminAuth").classList.remove("hidden");
+    }
+
+    function showAdminDashboard() {
+      document.getElementById("adminAuth").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      document.getElementById("adminBottomNav").classList.remove("hidden");
+      document.getElementById("adminLogoutBtn").classList.remove("hidden");
+      refreshAdmin();
+    }
+
+    function switchAdminTab(tab) {
+      ["tx", "players", "support", "games"].forEach(t => {
+        document.getElementById("atab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("anav-" + t).classList.toggle("active", t === tab);
+      });
+      refreshAdmin();
+    }
+
+    function refreshAdmin() {
+      const db = loadDB();
+      const txs = db.transactions || [];
+      const users = Object.values(db.users || {});
+
+      const pendingDep = txs.filter(t => t.type === "DEPOSIT" && t.status === "PENDING").length;
+      const pendingWd = txs.filter(t => t.type === "WITHDRAW" && t.status === "PENDING").length;
+      const approvedSum = txs
+        .filter(t => t.type === "DEPOSIT" && t.status === "APPROVED")
+        .reduce((s, t) => s + Number(t.amount || 0), 0);
+
+      document.getElementById("statPendingDep").textContent = pendingDep;
+      document.getElementById("statPendingWd").textContent = pendingWd;
+      document.getElementById("statApprovedSum").textContent = `${approvedSum.toFixed(0)} ETB`;
+      document.getElementById("statUsersCount").textContent = users.length;
+
+      renderAdminTx(db);
+      renderAdminPlayers(db);
+      renderAdminTickets(db);
+      renderAdminBets(db);
+    }
+
+    function renderAdminTx(db) {
+      const box = document.getElementById("adminTxList");
+      if (!db.transactions.length) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem;">ምንም የDeposit ወይም Withdraw ጥያቄ የለም።</p>`;
+        return;
+      }
+
+      box.innerHTML = db.transactions.map(t => {
+        const cls = t.status === "APPROVED" ? "approved" : (t.status === "REJECTED" ? "rejected" : "pending");
+        const actions = t.status === "PENDING"
+          ? `<div class="btn-row">
+               <button class="btn btn-approve" onclick="decideTx('${t.id}', 'APPROVED')">✓ APPROVE</button>
+               <button class="btn btn-reject" onclick="decideTx('${t.id}', 'REJECTED')">✕ REJECT</button>
+             </div>`
+          : "";
+
+        return `
+          <div class="tx-card">
+            <div class="tx-top">
+              <strong style="color: var(--gold);">${t.type} • ${t.amount} ETB</strong>
+              <span class="badge ${cls}">${t.status}</span>
+            </div>
+            <div style="font-size: 0.84rem; color: var(--text);">
+              Player: <b style="color: var(--sky);">${esc(t.phone)}</b> • Method: <b>${esc(t.method)}</b>
+            </div>
+            <small style="color: var(--muted); display: block; margin-top: 3px;">
+              ${t.txId ? "TxID: " + esc(t.txId) : ""} ${t.account ? "• Acc: " + esc(t.account) : ""} ${t.screenshotName ? "• Img: " + esc(t.screenshotName) : ""} • ${esc(t.date)}
+            </small>
+            ${actions}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function decideTx(txId, decision) {
+      const db = loadDB();
+      const tx = db.transactions.find(t => t.id === txId);
+      if (!tx || tx.status !== "PENDING") return;
+
+      const user = db.users[tx.phone];
+      tx.status = decision;
+
+      if (tx.type === "DEPOSIT" && decision === "APPROVED" && user) {
+        user.balance = Number((Number(user.balance || 0) + Number(tx.amount || 0)).toFixed(2));
+      }
+
+      if (tx.type === "WITHDRAW" && decision === "REJECTED" && user) {
+        user.balance = Number((Number(user.balance || 0) + Number(tx.amount || 0)).toFixed(2));
+      }
+
+      saveDB(db);
+      refreshAdmin();
+      showToast(`${tx.type} (${tx.amount} ETB) ${decision} ተደርጓል።`);
+    }
+
+    function renderAdminPlayers(db) {
+      const box = document.getElementById("adminPlayersList");
+      const users = Object.values(db.users || {});
+      box.innerHTML = users.map(u => `
+        <div class="tx-card">
+          <div class="tx-top">
+            <strong style="color: var(--sky);">📱 ${esc(u.phone)}</strong>
+            <strong style="color: var(--gold);">${Number(u.balance || 0).toFixed(2)} ETB</strong>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-approve" onclick="adjustPlayerBal('${dig(u.phone)}', 50)">+50 ETB</button>
+            <button class="btn btn-gold" onclick="adjustPlayerBal('${dig(u.phone)}', 100)">+100 ETB</button>
+            <button class="btn btn-reject" onclick="adjustPlayerBal('${dig(u.phone)}', -50)">-50 ETB</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function adjustPlayerBal(phone, delta) {
+      const db = loadDB();
+      const u = db.users[phone];
+      if (!u) return;
+      u.balance = Math.max(0, Number((Number(u.balance || 0) + delta).toFixed(2)));
+      saveDB(db);
+      refreshAdmin();
+      showToast(`${phone} balance updated (${delta > 0 ? "+" + delta : delta} ETB)`);
+    }
+
+    function renderAdminTickets(db) {
+      const box = document.getElementById("adminTicketsList");
+      if (!db.tickets.length) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem;">ምንም የSupport ጥያቄ የለም።</p>`;
+        return;
+      }
+      box.innerHTML = db.tickets.map(tk => `
+        <div class="tx-card">
+          <div class="tx-top">
+            <strong style="color: var(--gold);">${esc(tk.category)} (${esc(tk.phone)})</strong>
+            <span class="badge ${tk.status === 'RESOLVED' ? 'approved' : 'pending'}">${tk.status}</span>
+          </div>
+          <p style="font-size: 0.86rem; margin: 6px 0;">${esc(tk.message)}</p>
+          <div class="btn-row">
+            <input type="text" id="reply-${tk.id}" placeholder="መልስ ይጻፉ..." value="${esc(tk.reply || "")}" style="padding: 8px;" />
+            <button class="btn btn-primary" onclick="replyTicket('${tk.id}')">ላክ</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function replyTicket(id) {
+      const db = loadDB();
+      const tk = db.tickets.find(x => x.id === id);
+      const inp = document.getElementById("reply-" + id);
+      if (!tk || !inp) return;
+      tk.reply = inp.value.trim() || "ተቀብለናል፣ እያጣራን ነው።";
+      tk.status = "RESOLVED";
+      saveDB(db);
+      refreshAdmin();
+      showToast("ለተጫዋቹ መልስ ተልኳል።");
+    }
+
+    function renderAdminBets(db) {
+      const box = document.getElementById("adminRecentBets");
+      if (!db.bets.length) {
+        box.innerHTML = `<p style="color: var(--muted); font-size: 0.85rem;">ገና የተደረገ ውርርድ የለም።</p>`;
+        return;
+      }
+      box.innerHTML = db.bets.slice(0, 15).map(b => `
+        <div class="tx-card">
+          <div class="tx-top">
+            <strong style="color: var(--sky);">${esc(b.game)}</strong>
+            <span class="badge ${b.win ? 'approved' : 'rejected'}">${b.win ? "+" + b.payout + " ETB" : "-" + b.stake + " ETB"}</span>
+          </div>
+          <small style="color: var(--muted);">Stake: ${b.stake} ETB • ${b.date}</small>
+        </div>
+      `).join("");
+    }
+
+    if (localStorage.getItem(ADMIN_SESSION_KEY) === "true") {
+      showAdminDashboard();
+    }
+    window.addEventListener("storage", e => {
+      if (e.key === DB_KEY && localStorage.getItem(ADMIN_SESSION_KEY) === "true" && document.activeElement.tagName !== "INPUT") refreshAdmin();
+    });
+  </script>
+<div style="text-align:center;color:#93aaa6;font-size:12px;padding:6px 0 96px;opacity:.75">ናሙና ስሪት</div>
+</body>
+</html>

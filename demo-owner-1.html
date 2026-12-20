@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;800&display=swap" />
+  <title>DEMO BIG BET — Owner Master Control</title>
+<meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(124, 58, 237, 0.28), transparent 45%),
+                 radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.2), transparent 45%),
+                 #070b14;
+      --card: #0f1626;
+      --card-2: #151e33;
+      --topbar-grad: linear-gradient(135deg, #090d16 0%, #2e1065 55%, #0c4a6e 100%);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #fbbf24;
+      --gold-2: #f59e0b;
+      --sky: #38bdf8;
+      --sky-deep: #0284c7;
+      --purple: #8b5cf6;
+      --purple-deep: #6d28d9;
+      --success: #22c55e;
+      --danger: #f43f5e;
+      --border: rgba(56, 189, 248, 0.24);
+      --gold-border: rgba(251, 191, 36, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Noto Sans Ethiopic", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-grad);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--gold-border);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #090d16;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 1.02rem;
+      background: linear-gradient(90deg, var(--gold), #ffffff, var(--sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-box {
+      background: var(--card);
+      border: 1px solid var(--gold-border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi-box small {
+      color: var(--sky);
+      font-size: 0.72rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .kpi-box strong {
+      font-size: 1.25rem;
+      color: var(--gold);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 11px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 5px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .pin-input {
+      letter-spacing: 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: var(--gold);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: #090d16; }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--sky-deep)); color: #fff; }
+    .btn-light { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #090d16;
+      border-top: 1px solid var(--gold-border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 4px;
+      z-index: 45;
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .nav-item.active { color: var(--gold); }
+
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hidden { display: none !important; }
+
+    /* v4 improvements: phone safe areas, focus, tap size, reduced motion */
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    .topbar { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+    input, select, textarea { font-size: 16px; }
+    .btn { min-height: 44px; }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-logo">👑</div>
+      <div class="brand-title">BIG BET • OWNER</div>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="btn btn-light" style="padding: 6px 10px;" onclick="refreshOwner()">🔄</button>
+      <button id="ownerLogoutBtn" class="btn btn-light hidden" style="padding: 6px 10px; color: #fb7185;" onclick="logoutOwner()">ውጣ</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- OWNER LOGIN -->
+    <section id="ownerAuth" class="card" style="margin-top: 18px; border-color: var(--gold-border);">
+      <h2 style="color: var(--gold); margin-bottom: 4px;">Owner Master Login</h2>
+      <p style="color: var(--muted); font-size: 0.83rem; margin-bottom: 14px;">
+        የባንክ/ዋሌት መቀበያ አካውንቶች፣ ጠቅላላ ገቢ እና የሲስተም ቁጥጥር።
+      </p>
+      <form onsubmit="handleOwnerLogin(event)">
+        <div class="form-group">
+          <label>Owner Key</label>
+          <input type="text" id="ownerKey" value="owner" required />
+        </div>
+        <div class="form-group">
+          <label>6-Digit Owner PIN</label>
+          <input type="password" id="ownerPin" class="pin-input" maxlength="6" pattern="\d{6}" value="888888" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width: 100%; padding: 12px;">ግባ (OWNER LOGIN)</button>
+      </form>
+    </section>
+
+    <!-- OWNER DASHBOARD -->
+    <main id="ownerDashboard" class="hidden">
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <small>💰 APPROVED DEPOSITS</small>
+          <strong id="ownApprovedDep">0 ETB</strong>
+        </div>
+        <div class="kpi-box">
+          <small>💸 APPROVED WITHDRAWS</small>
+          <strong id="ownApprovedWd" style="color: var(--sky);">0 ETB</strong>
+        </div>
+        <div class="kpi-box">
+          <small>🏦 TOTAL PLAYER BALANCES</small>
+          <strong id="ownTotalUserBal" style="color: var(--success);">0 ETB</strong>
+        </div>
+        <div class="kpi-box">
+          <small>🎲 TOTAL BETS VOLUME</small>
+          <strong id="ownBetVolume" style="color: var(--purple);">0 ETB</strong>
+        </div>
+      </div>
+
+      <!-- TAB 1: PAYMENT ACCOUNTS CONFIG -->
+      <section id="otab-accounts">
+        <div class="card" style="border-color: var(--gold-border);">
+          <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 6px;">🏦 የመቀበያ አካውንቶች (Player Deposit Accounts)</h3>
+          <p style="color: var(--muted); font-size: 0.8rem; margin-bottom: 12px;">
+            እዚህ የሚያስገቡት አካውንት በቀጥታ በPlayer Deposit ገጽ ላይ ይታያል።
+          </p>
+          <form onsubmit="savePaymentAccounts(event)">
+            <div class="form-group">
+              <label>Telebirr</label>
+              <input type="text" id="acc-Telebirr" required />
+            </div>
+            <div class="form-group">
+              <label>CBE Birr</label>
+              <input type="text" id="acc-CBE Birr" required />
+            </div>
+            <div class="form-group">
+              <label>CBE</label>
+              <input type="text" id="acc-CBE" required />
+            </div>
+            <div class="form-group">
+              <label>Abyssinia Bank</label>
+              <input type="text" id="acc-Abyssinia Bank" required />
+            </div>
+            <div class="form-group">
+              <label>Awash Bank</label>
+              <input type="text" id="acc-Awash Bank" required />
+            </div>
+            <div class="form-group">
+              <label>E-birr</label>
+              <input type="text" id="acc-E-birr" required />
+            </div>
+            <button type="submit" class="btn btn-gold" style="width: 100%; padding: 12px;">አካውንቶችን አስቀምጥ (SAVE ACCOUNTS)</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: FINANCIAL LEDGER -->
+      <section id="otab-finance" class="hidden">
+        <div class="card">
+          <h3 style="color: var(--sky); font-size: 1rem; margin-bottom: 10px;">📊 Financial Ledger</h3>
+          <div id="ownerTxLedger"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DATA TOOLS -->
+      <section id="otab-system" class="hidden">
+        <div class="card">
+          <h3 style="color: var(--gold); font-size: 1rem; margin-bottom: 8px;">⚙️ System & Database Tools</h3>
+          <p style="color: var(--muted); font-size: 0.83rem; margin-bottom: 12px;">
+            Player, Admin እና Owner በአንድ የአሳሽ ዳታቤዝ (LocalStorage) ይመሳሰላሉ።
+          </p>
+          <button class="btn btn-primary" style="width: 100%; margin-bottom: 8px;" onclick="exportDBJson()">📥 ዳታ ባካፕ አውርድ (Export JSON)</button>
+          <button class="btn btn-light" style="width: 100%; border-color: rgba(244, 63, 94, 0.45); color: #fb7185;" onclick="resetDemoDB()">⚠️ ዳታ እንደገና ጀምር (Reset Demo Data)</button>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="bottom-nav hidden" id="ownerBottomNav">
+    <button class="nav-item active" id="onav-accounts" onclick="switchOwnerTab('accounts')">
+      <span>🏦</span>
+      <span>Accounts</span>
+    </button>
+    <button class="nav-item" id="onav-finance" onclick="switchOwnerTab('finance')">
+      <span>📊</span>
+      <span>Finance</span>
+    </button>
+    <button class="nav-item" id="onav-system" onclick="switchOwnerTab('system')">
+      <span>⚙️</span>
+      <span>System</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const dig = s => String(s ?? "").replace(/\D/g, "");
+    const DB_KEY = "BIG_BET_PLAYER_DB_V1";
+    const OWNER_SESSION_KEY = "BIG_BET_OWNER_AUTH_V1";
+
+    const DEFAULT_ACCOUNTS = {
+      "Telebirr": "Telebirr: 0911000000 (BIG BET)",
+      "CBE Birr": "CBE Birr: 0911000001 (BIG BET)",
+      "CBE": "CBE Account: 1000123456789 (BIG BET)",
+      "Abyssinia Bank": "Abyssinia Acc: 987654321 (BIG BET)",
+      "Awash Bank": "Awash Acc: 01320123456700 (BIG BET)",
+      "E-birr": "E-birr: 0911000002 (BIG BET)"
+    };
+
+    function loadDB() {
+      const raw = localStorage.getItem(DB_KEY);
+      const db = raw ? JSON.parse(raw) : {
+        users: { "0911223344": { phone: "0911223344", pin: "123456", balance: 250, wonTotal: 0 } },
+        sessionPhone: null,
+        transactions: [],
+        tickets: [],
+        bets: []
+      };
+      if (!db.paymentAccounts) db.paymentAccounts = { ...DEFAULT_ACCOUNTS };
+      if (!db.transactions) db.transactions = [];
+      if (!db.bets) db.bets = [];
+      return db;
+    }
+
+    function saveDB(db) {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.style.display = "none", 3000);
+    }
+
+    function handleOwnerLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById("ownerPin").value.trim();
+      if (pin !== "888888") {
+        showToast("የOwner PIN ትክክል አይደለም።");
+        return;
+      }
+      localStorage.setItem(OWNER_SESSION_KEY, "true");
+      showOwnerDashboard();
+      showToast("እንኳን ወደ Owner Master Control በደህና መጡ!");
+    }
+
+    function logoutOwner() {
+      localStorage.removeItem(OWNER_SESSION_KEY);
+      document.getElementById("ownerDashboard").classList.add("hidden");
+      document.getElementById("ownerBottomNav").classList.add("hidden");
+      document.getElementById("ownerLogoutBtn").classList.add("hidden");
+      document.getElementById("ownerAuth").classList.remove("hidden");
+    }
+
+    function showOwnerDashboard() {
+      document.getElementById("ownerAuth").classList.add("hidden");
+      document.getElementById("ownerDashboard").classList.remove("hidden");
+      document.getElementById("ownerBottomNav").classList.remove("hidden");
+      document.getElementById("ownerLogoutBtn").classList.remove("hidden");
+      refreshOwner();
+    }
+
+    function switchOwnerTab(tab) {
+      ["accounts", "finance", "system"].forEach(t => {
+        document.getElementById("otab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("onav-" + t).classList.toggle("active", t === tab);
+      });
+      refreshOwner();
+    }
+
+    function refreshOwner() {
+      const db = loadDB();
+      const txs = db.transactions || [];
+      const users = Object.values(db.users || {});
+      const bets = db.bets || [];
+
+      const approvedDep = txs.filter(t => t.type === "DEPOSIT" && t.status === "APPROVED").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const approvedWd = txs.filter(t => t.type === "WITHDRAW" && t.status === "APPROVED").reduce((s, t) => s + Number(t.amount || 0), 0);
+      const totalUserBal = users.reduce((s, u) => s + Number(u.balance || 0), 0);
+      const betVolume = bets.reduce((s, b) => s + Number(b.stake || 0), 0);
+
+      document.getElementById("ownApprovedDep").textContent = `${approvedDep.toFixed(0)} ETB`;
+      document.getElementById("ownApprovedWd").textContent = `${approvedWd.toFixed(0)} ETB`;
+      document.getElementById("ownTotalUserBal").textContent = `${totalUserBal.toFixed(0)} ETB`;
+      document.getElementById("ownBetVolume").textContent = `${betVolume.toFixed(0)} ETB`;
+
+      const accs = db.paymentAccounts || DEFAULT_ACCOUNTS;
+      Object.keys(DEFAULT_ACCOUNTS).forEach(k => {
+        const el = document.getElementById("acc-" + k);
+        if (el) el.value = accs[k] || DEFAULT_ACCOUNTS[k];
+      });
+
+      const ledgerEl = document.getElementById("ownerTxLedger");
+      ledgerEl.innerHTML = txs.length ? txs.map(t => `
+        <div class="card" style="padding: 10px; margin-bottom: 8px; background: var(--card-2);">
+          <div style="display:flex; justify-content:space-between;">
+            <strong style="color: var(--gold);">${t.type} • ${t.amount} ETB</strong>
+            <span style="color: var(--sky); font-size: 0.78rem; font-weight: 800;">${t.status}</span>
+          </div>
+          <small style="color: var(--muted);">Player: ${esc(t.phone)} • ${esc(t.method)} • ${esc(t.date)}</small>
+        </div>
+      `).join("") : `<p style="color: var(--muted); font-size: 0.85rem;">ምንም ግብይት የለም።</p>`;
+    }
+
+    function savePaymentAccounts(e) {
+      e.preventDefault();
+      const db = loadDB();
+      db.paymentAccounts = {};
+      Object.keys(DEFAULT_ACCOUNTS).forEach(k => {
+        const el = document.getElementById("acc-" + k);
+        db.paymentAccounts[k] = el ? el.value.trim() : DEFAULT_ACCOUNTS[k];
+      });
+      saveDB(db);
+      showToast("የመቀበያ አካውንቶች ተቀምጠዋል! በPlayer ገጽ ላይ ይታያሉ።");
+    }
+
+    function exportDBJson() {
+      const db = loadDB();
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "big-bet-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("ባካፕ ወርዷል።");
+    }
+
+    function resetDemoDB() {
+      const fresh = {
+        users: { "0911223344": { phone: "0911223344", pin: "123456", balance: 250, wonTotal: 0 } },
+        sessionPhone: null,
+        transactions: [],
+        tickets: [],
+        bets: [],
+        paymentAccounts: { ...DEFAULT_ACCOUNTS }
+      };
+      saveDB(fresh);
+      refreshOwner();
+      showToast("ዳታ በአዲስ ተጀምሯል።");
+    }
+
+    if (localStorage.getItem(OWNER_SESSION_KEY) === "true") {
+      showOwnerDashboard();
+    }
+    window.addEventListener("storage", e => {
+      if (e.key === DB_KEY && localStorage.getItem(OWNER_SESSION_KEY) === "true" && document.activeElement.tagName !== "INPUT") refreshOwner();
+    });
+  </script>
+<div style="text-align:center;color:#93aaa6;font-size:12px;padding:6px 0 96px;opacity:.75">ናሙና ስሪት</div>
+</body>
+</html>
